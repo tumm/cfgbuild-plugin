@@ -1,0 +1,147 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "prompt"
+            }
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__plugin_cfgbuild_cfgbuild__update_issue",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "issue",
+              "issue": "${tool_input.key}",
+              "status": "${tool_input.status}"
+            }
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|Edit|Write|NotebookEdit|WebFetch|WebSearch|AskUserQuestion|ExitPlanMode|mcp__(?!plugin_cfgbuild_cfgbuild__update_issue$).*)$",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "tool"
+            }
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^(Bash|Edit|Write|NotebookEdit|WebFetch|WebSearch|AskUserQuestion|ExitPlanMode|mcp__(?!plugin_cfgbuild_cfgbuild__update_issue$).*)$",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "tool"
+            }
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "permission"
+            }
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "stop",
+              "background": "${background_tasks.0.type}"
+            }
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "failure"
+            }
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "interrupt"
+            }
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/end.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

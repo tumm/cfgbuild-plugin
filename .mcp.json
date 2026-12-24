@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cfgbuild": {
+      "type": "http",
+      "url": "https://cfgbuild.com/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.token}" }
+    }
+  }
+}

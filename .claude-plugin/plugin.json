@@ -1,0 +1,16 @@
+{
+  "name": "cfgbuild",
+  "version": "1.0.0",
+  "description": "Work on cfgbuild issues with Claude, and see there when Claude works or waits for you.",
+  "author": { "name": "cfgbuild" },
+  "homepage": "https://cfgbuild.com",
+  "userConfig": {
+    "token": {
+      "type": "string",
+      "title": "Token",
+      "description": "Create one in cfgbuild, under Settings → Agents.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
