@@ -1,6 +1,6 @@
 {
   "name": "cfgbuild",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Work on cfgbuild issues with Claude, and see there when Claude works or waits for you.",
   "author": { "name": "cfgbuild" },
   "homepage": "https://cfgbuild.com",
