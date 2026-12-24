@@ -29,7 +29,9 @@
               "session": "${session_id}",
               "event": "issue",
               "issue": "${tool_input.key}",
-              "status": "${tool_input.status}"
+              "status": "${tool_input.status}",
+              "tool": "${tool_name}",
+              "agent": "${agent_id}"
             }
           }
         ]
@@ -44,7 +46,9 @@
             "timeout": 5,
             "input": {
               "session": "${session_id}",
-              "event": "tool"
+              "event": "tool",
+              "tool": "${tool_name}",
+              "agent": "${agent_id}"
             }
           }
         ]
@@ -61,7 +65,26 @@
             "timeout": 5,
             "input": {
               "session": "${session_id}",
-              "event": "tool"
+              "event": "tool",
+              "tool": "${tool_name}",
+              "agent": "${agent_id}"
+            }
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "batch",
+              "agent": "${agent_id}"
             }
           }
         ]
@@ -73,11 +96,13 @@
           {
             "type": "mcp_tool",
             "server": "plugin:cfgbuild:cfgbuild",
-            "tool": "report_run",
-            "timeout": 5,
+            "tool": "ask_run",
+            "timeout": 3600,
             "input": {
               "session": "${session_id}",
-              "event": "permission"
+              "agent": "${agent_id}",
+              "tool": "${tool_name}",
+              "input": "${tool_input}"
             }
           }
         ]
