@@ -20,6 +20,8 @@ Code keeps the token in its credential store.
 |---|---|
 | Claude uses a cfgbuild tool | What Claude reads or writes there, such as a comment |
 | You send a prompt, Claude uses a tool, asks for permission, stops, fails or is interrupted, or the session closes | The session's id and which of these happened |
+| Claude is about to use `leave_for_user`, `get_answers` or `save_document` | The session's id, the tool's name, the issue's key and, from a subagent, its id |
+| Claude's turn has ended, or a session is opened again | From the script that waits for your answer: the session's id, a random id of its own, whether it has just started and whether the session was opened again |
 | Claude has used a tool | The tool's name and, from a subagent, the subagent's id as well |
 | The tools Claude called at once have all run or been refused | That this happened and, from a subagent, its id, but not which tools |
 | Claude Code asks for permission, also for a question or a plan | The tool's name and its whole input, such as the command, the file edit, the plan or the question, and from a subagent its id |
@@ -29,6 +31,13 @@ Code keeps the token in its credential store.
 Apart from what is part of a permission request, the hooks never send your prompts, commands, file
 names, file contents or the conversation. Claude itself decides what it writes in an issue or a
 comment, as you ask it to.
+
+## What it changes
+
+When you send a prompt, cfgbuild may answer with a name for the session: the key and title of the
+issue Claude works on, such as `[ENG-12] Fix the parser`. It does so once for each issue the session
+takes up, or leaves something on while it works on no other. When there is an answer or an approval
+that Claude hasn't read, it also tells Claude which issue has news and which tool reads it.
 
 ## Permission requests
 
@@ -46,6 +55,25 @@ other way loses what was asked at once. A request waits for up to an hour. After
 cfgbuild can't be reached, only the prompt in Claude Code is left. A request over 100 KB, or one
 that cfgbuild can't show exactly, can only be answered in Claude Code.
 
+## Answers after Claude has stopped
+
+From version 1.2.0, Claude can leave a question, or tasks only a person can do, on the issue before
+it ends its turn. Everyone in the workspace can read them. Those who can answer the connection answer
+there. A script waits for that for up to 12 hours while Claude Code is open, and then wakes the
+session. It does the same when a design or plan is approved by someone who can answer the
+connection. It gets only the issue's key and the name of the tool to read the news with, never the
+question or the answer.
+
+If the session was closed, Claude is told when you open it again. If it is open but no script waits
+any more, such as after the 12 hours, Claude is told at your next prompt. On Windows, and with
+`claude -p` or the Agent SDK, it is always told at the next prompt.
+
+When Claude Code asks about `leave_for_user` and `get_answers`, choose "always allow". Otherwise
+Claude can't leave a question, or read your answer, until someone allows it.
+
+Cards and answers are kept until the organization is deleted. Cards that ended without an answer are
+deleted after a day.
+
 ## Update
 
 In the repository where you installed it, run
@@ -57,4 +85,5 @@ In the repository where you installed it, run
 - `.mcp.json`: the connection to cfgbuild
 - `hooks/hooks.json`: what is sent, and when
 - `hooks/end.sh`: reports that a session closed
+- `hooks/wait.sh`: waits for an answer or an approval, and wakes Claude
 - `skills/issues/SKILL.md`: how Claude works on an issue

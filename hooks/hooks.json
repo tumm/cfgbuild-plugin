@@ -1,5 +1,18 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec sh \"${CLAUDE_PLUGIN_ROOT}/hooks/wait.sh\"",
+            "asyncRewake": true,
+            "timeout": 43200
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [
@@ -11,6 +24,26 @@
             "input": {
               "session": "${session_id}",
               "event": "prompt"
+            }
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_cfgbuild_cfgbuild__leave_for_user|mcp__plugin_cfgbuild_cfgbuild__get_answers|mcp__plugin_cfgbuild_cfgbuild__save_document",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 5,
+            "input": {
+              "session": "${session_id}",
+              "event": "calling",
+              "tool": "${tool_name}",
+              "issue": "${tool_input.key}",
+              "agent": "${agent_id}"
             }
           }
         ]
@@ -121,6 +154,12 @@
               "event": "stop",
               "background": "${background_tasks.0.type}"
             }
+          },
+          {
+            "type": "command",
+            "command": "exec sh \"${CLAUDE_PLUGIN_ROOT}/hooks/wait.sh\"",
+            "asyncRewake": true,
+            "timeout": 43200
           }
         ]
       }
