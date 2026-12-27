@@ -1,7 +1,7 @@
 #!/bin/sh
-# Waits, once Claude's turn has ended, for an answer to what Claude left in cfgbuild. It then
+# Waits, once Claude's turn has ended, for an answer to what Claude left in cfgbuild, or a message. It then
 # writes one sentence and exits with code 2, which makes Claude Code wake the session. It sends
-# the session's id and one of its own, and never says what was asked or answered.
+# the session's id and one of its own, and never says what was asked, answered or written.
 
 # Claude Code shows Claude whatever stands on stderr, so nothing but the sentence may go there.
 exec 3>&2 2>/dev/null
@@ -100,7 +100,7 @@ ask() {
   issue=$(field issue "$result")
   read=$(field read "$result")
   printf '%s\n' "$issue" | grep -Eq '^[A-Za-z0-9]+-[0-9]+$' || return 10
-  case $read in get_answers | get_document) ;; *) return 10 ;; esac
+  case $read in get_answers | get_document | get_messages) ;; *) return 10 ;; esac
   printf 'cfgbuild: %s has news for you. Read it with %s.\n' "$issue" "$read" >&3
   return 13
 }

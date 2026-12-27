@@ -23,7 +23,8 @@
             "timeout": 5,
             "input": {
               "session": "${session_id}",
-              "event": "prompt"
+              "event": "prompt",
+              "messages": true
             }
           }
         ]
@@ -31,7 +32,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__plugin_cfgbuild_cfgbuild__leave_for_user|mcp__plugin_cfgbuild_cfgbuild__get_answers|mcp__plugin_cfgbuild_cfgbuild__save_document",
+        "matcher": "mcp__plugin_cfgbuild_cfgbuild__leave_for_user|mcp__plugin_cfgbuild_cfgbuild__get_answers|mcp__plugin_cfgbuild_cfgbuild__get_messages|mcp__plugin_cfgbuild_cfgbuild__save_document",
         "hooks": [
           {
             "type": "mcp_tool",
@@ -61,6 +62,7 @@
             "input": {
               "session": "${session_id}",
               "event": "issue",
+              "messages": true,
               "issue": "${tool_input.key}",
               "status": "${tool_input.status}",
               "tool": "${tool_name}",
@@ -117,6 +119,7 @@
             "input": {
               "session": "${session_id}",
               "event": "batch",
+              "messages": true,
               "agent": "${agent_id}"
             }
           }
@@ -152,8 +155,14 @@
             "input": {
               "session": "${session_id}",
               "event": "stop",
+              "messages": true,
               "background": "${background_tasks.0.type}"
             }
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.sh\"",
+            "timeout": 5
           },
           {
             "type": "command",
