@@ -24,6 +24,7 @@ Code keeps the token in its credential store.
 | Claude is about to use `leave_for_user`, `get_answers`, `get_messages` or `save_document` | The session's id, the tool's name, the issue's key and, from a subagent, its id |
 | Claude's turn has ended, or a session is opened again | From the script that waits for your answer or message: the session's id, a random id of its own, whether it has just started and whether the session was opened again |
 | You send a prompt, Claude's turn or a batch of tools ends, or Claude changes an issue | That this plugin can pass messages on as well |
+| Claude is about to run a command, change a file or start a subagent | The session's id, the tool's name and, from a subagent, its id |
 | Claude has used a tool | The tool's name and, from a subagent, the subagent's id as well |
 | The tools Claude called at once have all run or been refused | That this happened and, from a subagent, its id, but not which tools |
 | Claude Code asks for permission, also for a question or a plan | The tool's name and its whole input, such as the command, the file edit, the plan or the question, and from a subagent its id |
@@ -42,6 +43,11 @@ takes up, or leaves something on while it works on no other. When there is an an
 a message that Claude hasn't read, it also tells Claude which issue has news and which tool reads it.
 For messages it does so while Claude works, too. When Claude stops after asking you something without
 leaving a card, cfgbuild reminds it to leave one with `leave_for_user`.
+
+When you assign an issue to Claude in cfgbuild, the session that is told of it can't run commands,
+change files or start subagents until Claude has moved the issue to In Progress, or commented on it
+why it can't take it. This is from version 1.6.0. Other sessions are never held, and if cfgbuild
+doesn't answer within two seconds, the tool runs.
 
 ## Permission requests
 
@@ -93,7 +99,8 @@ hours while Claude Code is open. A session without an issue doesn't.
 ## Update
 
 In the repository where you installed it, run
-`claude plugin update cfgbuild@cfgbuild --scope local`, then restart Claude Code.
+`claude plugin update cfgbuild@cfgbuild --scope local`, then restart Claude Code. If the plugin was
+installed without the marketplace, run the install command from **Settings → Agents** again.
 
 ## The files
 

@@ -2,7 +2,7 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "resume",
+        "matcher": "startup|resume|clear",
         "hooks": [
           {
             "type": "command",
@@ -44,6 +44,23 @@
               "event": "calling",
               "tool": "${tool_name}",
               "issue": "${tool_input.key}",
+              "agent": "${agent_id}"
+            }
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|PowerShell|Monitor|Edit|Write|NotebookEdit|Agent|Task)$",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:cfgbuild:cfgbuild",
+            "tool": "report_run",
+            "timeout": 2,
+            "input": {
+              "session": "${session_id}",
+              "event": "starting",
+              "tool": "${tool_name}",
               "agent": "${agent_id}"
             }
           }

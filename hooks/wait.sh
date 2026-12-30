@@ -35,8 +35,14 @@ waiter=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 
 # The server must hear once that this script is new, and takes over from an older one.
 new=',"first":true'
-[ "$(field source "$input")" = resume ] && new="$new"',"reopened":true'
+case $(field source "$input") in
+  resume | clear) new="$new"',"reopened":true' ;;
+esac
 input=
+
+# Asks the server to wake this session when an issue is assigned to it. Older servers refuse
+# the field with -32602, and then the script goes on without it.
+pickup=',"pickup":true'
 
 # Whether this script runs, and still under Claude Code, which started it. Not every system has a
 # `ps` that can tell. It is needed for those that have ended and linger until they are collected:
@@ -57,7 +63,7 @@ call() {
     curl --silent --max-time 330 --header @- \
       --header 'Content-Type: application/json' \
       --header 'Accept: application/json, text/event-stream' \
-      --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"wait_run","arguments":{"session":"'"$session"'","waiter":"'"$waiter"'"'"$new"'}}}' \
+      --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"wait_run","arguments":{"session":"'"$session"'","waiter":"'"$waiter"'"'"$new""$pickup"'}}}' \
       --write-out '\n%{http_code}' \
       https://cfgbuild.com/mcp &
   curl=$!
@@ -71,15 +77,19 @@ call() {
   return "$status"
 }
 
-# One call, and what it means: 10 to end, 11 to call again, 12 that it failed, and 13 that Claude
-# has been told.
+# One call, and what it means: 10 to end, 11 to call again, 12 that it failed, 13 that Claude
+# has been told, and 14 to retry without `pickup` on an older server.
 ask() {
   # An answer counts only if all of it came. Nothing that outlives the call may keep the
   # script's stderr open: Claude Code can wait for that before it wakes the session.
   answer=$(exec 3>&-; call) || return 12
   # A server that doesn't know this call never will: it is older than this script.
   error=$(printf '%s\n' "$answer" | sed -n 's/^\(data: *\)\{0,1\}{.*"error":{.*"code":\(-[0-9]*\).*}}$/\2/p' | tail -n 1)
-  case $error in -32601 | -32602) return 10 ;; esac
+  case $error in
+    -32601) return 10 ;;
+    # An older server doesn't take the pickup field. Call again without it, and not again.
+    -32602) [ -n "$pickup" ] && return 14; return 10 ;;
+  esac
   # The status is the last line.
   case $answer in
     *'
@@ -100,8 +110,14 @@ ask() {
   issue=$(field issue "$result")
   read=$(field read "$result")
   printf '%s\n' "$issue" | grep -Eq '^[A-Za-z0-9]+-[0-9]+$' || return 10
-  case $read in get_answers | get_document | get_messages) ;; *) return 10 ;; esac
-  printf 'cfgbuild: %s has news for you. Read it with %s.\n' "$issue" "$read" >&3
+  case $read in
+    get_answers | get_document | get_messages)
+      printf 'cfgbuild: %s has news for you. Read it with %s.\n' "$issue" "$read" >&3 ;;
+    get_issue)
+      printf 'cfgbuild: %s was assigned to you. Read it with get_issue, then move it to ' "$issue" >&3
+      printf "In Progress or comment why you can't take it.\n" >&3 ;;
+    *) return 10 ;;
+  esac
   return 13
 }
 
@@ -133,6 +149,7 @@ while here && began=$(date +%s) && [ "$began" -lt "$end" ]; do
   wait "$!"
   case $? in
     10) exit 0 ;;
+    14) pickup= ;;
     11)
       new=
       if [ $(($(date +%s) - began)) -ge 30 ]; then
